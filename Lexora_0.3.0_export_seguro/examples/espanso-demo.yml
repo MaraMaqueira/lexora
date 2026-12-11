@@ -1,0 +1,12 @@
+matches:
+  - trigger: ':hola'
+    label: Saludo
+    group: Trabajo/General
+    replace: 'Hola, [edit]. ¿En qué puedo ayudarte?'
+  - trigger: ':solicitud'
+    label: Seguimiento de solicitud
+    group: Trabajo/General
+    replace: |-
+      Hola, [edit].
+      Tu solicitud número [edit] será procesada el día [edit].
+      Muchas gracias.
