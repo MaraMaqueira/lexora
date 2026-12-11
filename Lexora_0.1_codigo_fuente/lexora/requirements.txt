@@ -1,4 +1,0 @@
-PyYAML>=6.0,<7
-Pillow>=10,<13
-pystray>=0.19.5,<0.20
-python-xlib>=0.33,<0.34; sys_platform == 'linux'
