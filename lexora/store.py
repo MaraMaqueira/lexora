@@ -87,7 +87,7 @@ class Store:
                 t=Trigger(**json.loads(row[0])); t.uses+=1; t.last_used=time.time()
                 self.db.execute('UPDATE triggers SET data=? WHERE id=?',(json.dumps(t.dict(),ensure_ascii=False),ident))
                 if self.settings()['record_history']:
-                self.db.execute('INSERT INTO history(trigger_id,at) VALUES(?,?)',(ident,t.last_used))
+                    self.db.execute('INSERT INTO history(trigger_id,at) VALUES(?,?)',(ident,t.last_used))
 
     def log(self, level, message):
         # Only call with technical messages; never include typed text or templates.
