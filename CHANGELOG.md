@@ -1,5 +1,9 @@
 # Changelog
 
+## En desarrollo — privacidad
+
+- Historial detallado de copias desactivado por defecto, con opción bilingüe explícita. Se conservan estadísticas agregadas e historial previo; no se registra cada copia en logs técnicos.
+
 ## 0.3.0 — candidato Windows 11 / Manjaro
 
 - Atajos Windows con RegisterHotKey y avisos de conflictos; hook clásico solo cuando se habilita.

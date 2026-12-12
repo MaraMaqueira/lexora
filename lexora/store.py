@@ -3,7 +3,7 @@ import sqlite3, json, time, csv, io, math, os, tempfile
 from pathlib import Path
 from .core import Trigger, uid, normalize, group_path, hotkey
 
-DEFAULTS = dict(language='es', theme='auto', prefix=':', confirm='F8', usage=True,
+DEFAULTS = dict(language='es', theme='auto', prefix=':', confirm='F8', usage=True, record_history=False,
                 ticker=False, autostart=False, enabled=True, search_shortcut='ctrl+alt+space',
                 native_replace=False, contextual=False, modern_context=False)
 # Space is deliberately not a global key supported by the shortcut grammar.
@@ -38,7 +38,7 @@ class Store:
         p = settings['prefix']
         if not isinstance(p,str) or not 1 <= len(p) <= 5 or any(c.isspace() or not c.isprintable() for c in p):
             raise ValueError('Prefix: 1–5 printable non-space characters')
-        for k in ('usage','ticker','autostart','enabled','native_replace','contextual','modern_context'):
+        for k in ('usage','record_history','ticker','autostart','enabled','native_replace','contextual','modern_context'):
             if type(settings[k]) is not bool: raise ValueError('Invalid boolean setting')
         seen, ids, shortcuts = set(), set(), set()
         def claim(key):
@@ -86,6 +86,7 @@ class Store:
             if row:
                 t=Trigger(**json.loads(row[0])); t.uses+=1; t.last_used=time.time()
                 self.db.execute('UPDATE triggers SET data=? WHERE id=?',(json.dumps(t.dict(),ensure_ascii=False),ident))
+                if self.settings()['record_history']:
                 self.db.execute('INSERT INTO history(trigger_id,at) VALUES(?,?)',(ident,t.last_used))
 
     def log(self, level, message):

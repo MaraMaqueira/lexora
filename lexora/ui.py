@@ -274,7 +274,7 @@ class App:
             if any(not v.get().strip() for v in vals):messagebox.showwarning('Lexora',t('Completá todos los campos.','Complete all fields.'),parent=w);return
             content=txt.get('1.0','end-1c')
             if not content.strip():messagebox.showwarning('Lexora',t('El texto final está vacío.','Final text is empty.'),parent=w);return
-            self.root.clipboard_clear();self.root.clipboard_append(content);self.store.used(a.id);self.items=self.store.items();self.store.log('INFO','Text copied after confirmation');w.destroy();self.notify('Texto copiado. Pegalo manualmente.','Copied. Paste manually.')
+            self.root.clipboard_clear();self.root.clipboard_append(content);self.store.used(a.id);self.items=self.store.items();w.destroy();self.notify('Texto copiado. Pegalo manualmente.','Copied. Paste manually.')
         ttk.Button(f,text=t('Confirmar y copiar','Confirm and copy'),command=accept).pack(side='right');ttk.Button(f,text=t('Cancelar','Cancel'),command=w.destroy).pack(side='right',padx=6);(first or txt).focus_set()
     def cancel_confirmations(self):
         for w in tuple(self.confirmations):
@@ -374,7 +374,7 @@ class App:
         t=self.tr;w=self.window(t('Configuración','Settings'),'620x650');f=ttk.Frame(w,padding=16);f.pack(fill='both',expand=True);vs={}
         for k,es,en,options in [('language','Idioma','Language',['es','en']),('theme','Tema','Theme',['auto','light','dark']),('prefix','Prefijo','Prefix',None),('confirm','Tecla de selección (buscador propio)','Selection key (Lexora search)',['Enter','Tab','F8']),('search_shortcut','Atajo de búsqueda','Search shortcut',None)]:
             ttk.Label(f,text=t(es,en)).pack(anchor='w');v=tk.StringVar(value=self.cfg[k]);vs[k]=v;(ttk.Combobox(f,textvariable=v,values=options,state='readonly') if options else ttk.Entry(f,textvariable=v)).pack(fill='x',pady=3)
-        for k,es,en in [('contextual','Autocompletado experimental (Windows Edit)','Experimental autocomplete (Windows Edit)'),('modern_context','Leer prefijo al abrir buscador global (Windows, experimental)','Read prefix on global search (Windows, experimental)'),('usage','Ordenar también por uso','Rank by usage too'),('ticker','Desplazamiento de vista previa','Scrolling preview'),('autostart','Iniciar con mi sesión','Start at login')]:
+        for k,es,en in [('contextual','Autocompletado experimental (Windows Edit)','Experimental autocomplete (Windows Edit)'),('modern_context','Leer prefijo al abrir buscador global (Windows, experimental)','Read prefix on global search (Windows, experimental)'),('usage','Ordenar también por uso','Rank by usage too'),('record_history','Guardar historial detallado de uso (opcional)','Keep detailed usage history (optional)'),('ticker','Desplazamiento de vista previa','Scrolling preview'),('autostart','Iniciar con mi sesión','Start at login')]:
             v=tk.BooleanVar(value=self.cfg[k]);vs[k]=v;ttk.Checkbutton(f,text=t(es,en),variable=v).pack(anchor='w',pady=3)
         def save():
             try:
