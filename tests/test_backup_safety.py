@@ -2,6 +2,7 @@ import os
 import sqlite3
 import tempfile
 import unittest
+from contextlib import closing
 from pathlib import Path
 from unittest.mock import patch
 
@@ -40,7 +41,7 @@ class BackupSafetyTests(unittest.TestCase):
         target = self.root / 'backup.db'
         target.write_bytes(b'previous')
         self.store.backup(target)
-        with sqlite3.connect(target) as db:
+        with closing(sqlite3.connect(target)) as db:
             self.assertEqual(db.execute('PRAGMA quick_check').fetchall(), [('ok',)])
             self.assertEqual(db.execute('SELECT id FROM triggers').fetchall(), [('a',)])
             self.assertEqual(db.execute('PRAGMA journal_mode').fetchone()[0], 'delete')
