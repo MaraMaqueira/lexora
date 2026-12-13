@@ -101,6 +101,10 @@ tests/                  Pruebas del dominio, almacenamiento, seguridad y UI
 
 Separar en el futuro `ui.py` por ventanas y `platforms.py` por backend. Esta versión concentra componentes relacionados para reducir archivos y dependencias; no implementa todos los módulos como archivos independientes.
 
+## Copias SQLite seguras
+
+La copia se construye en un archivo temporal exclusivo, se verifica con SQLite y solo entonces reemplaza el destino. No selecciones una base abierta por otra aplicación; se rechazan enlaces simbólicos, archivos auxiliares SQLite existentes y destinos que coincidan con la biblioteca activa o sus archivos auxiliares. Si falla el reemplazo, se conserva la copia anterior. Las copias contienen la biblioteca y sus datos locales: guardalas en un lugar privado.
+
 ## Alcance y pruebas
 
 Ejecutar `python -m unittest discover -s tests -v`; en Linux sin pantalla, `xvfb-run -a python -m unittest discover -s tests -v`. Validación realizada en Linux con Xvfb: 36 pruebas pasadas (dominio, persistencia, importación, backup, interfaz, señales de instancia, lógica de atajos y UI Automation simulado). No se verificó Windows, bandeja real, autoinicio real, rendimiento, escalado DPI/monitores múltiples, hook nativo, UI Automation real, lectores de pantalla ni empaquetado PyInstaller. Ver `QA.md` para pruebas pendientes. El posicionamiento usa el rectángulo del control Win32 o puntero y límites de pantalla Tk; no tiene soporte multi-monitor preciso. El gestor tiene vista previa lateral y editor modal, no edición lateral inline. No se ofrece restauración gráfica de backups, deshacer persiste solo en sesión, ni una instalación autónoma ya compilada.

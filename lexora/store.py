@@ -100,13 +100,37 @@ class Store:
 
     def backup(self, path):
         path = Path(path)
-        if path.resolve() == self.path.resolve():
-            raise ValueError('Choose a different backup destination')
-        if path.exists() and path.samefile(self.path):
-            raise ValueError('Choose a different backup destination')
-        dest=sqlite3.connect(path)
-        try: self.db.backup(dest)
-        finally: dest.close()
+        # A backup must never overwrite the live database or its SQLite
+        # auxiliary files, even when the selected name is an alias.
+        source = self.path.resolve()
+        protected = [source] + [Path(str(source) + suffix)
+                                for suffix in ('-wal', '-shm', '-journal')]
+        for candidate in protected:
+            if path.resolve() == candidate.resolve() or (
+                    path.exists() and candidate.exists() and path.samefile(candidate)):
+                raise ValueError('Choose a different backup destination')
+        if path.is_symlink() or any(Path(str(path) + suffix).exists()
+                                   or Path(str(path) + suffix).is_symlink()
+                                   for suffix in ('-wal', '-shm', '-journal')):
+            raise ValueError('Choose a backup destination without SQLite sidecars or symlinks')
+        # Build a standalone database before touching an existing backup.
+        fd, name = tempfile.mkstemp(prefix='.lexora-backup-', dir=path.parent)
+        os.close(fd)
+        try:
+            dest = sqlite3.connect(name)
+            try:
+                self.db.backup(dest)
+                dest.execute('PRAGMA journal_mode=DELETE')
+                if dest.execute('PRAGMA quick_check').fetchall() != [('ok',)]:
+                    raise ValueError('Backup integrity check failed')
+            finally:
+                dest.close()
+            with open(name, 'r+b') as stream:
+                os.fsync(stream.fileno())
+            os.replace(name, path)
+        finally:
+            for suffix in ('', '-wal', '-shm', '-journal'):
+                Path(name + suffix).unlink(missing_ok=True)
 
     def close(self): self.db.close()
 
