@@ -126,3 +126,8 @@ Ejecutar `python -m unittest discover -s tests -v`; en Linux sin pantalla, `xvfb
 Este ZIP contiene el código fuente; no contiene datos de usuario, tokens ni bases de datos. Subir **el contenido**, incluidas las carpetas `lexora`, `tests`, `scripts`, `examples` y `.github`, a la raíz de `MaraMaqueira/lexora`. Si ya existe un README, sustituirlo por este. Para evitar omitir carpetas ocultas, se incluye `scripts/publicar_github.ps1`, una utilidad de desarrollo separada del programa: requiere Git y autenticación normal de GitHub, clona el repositorio en una carpeta nueva, copia únicamente los archivos de distribución, muestra el diff y pide confirmación antes de crear y subir un commit. No usar credenciales en texto plano ni forzar un push. Alternativamente, usar GitHub Desktop o la interfaz web.
 
 Las exportaciones JSON/YAML usan un archivo temporal exclusivo en la carpeta de destino y reemplazo atómico. Si falla el reemplazo, se conserva el archivo anterior.
+
+
+### Medir rendimiento de búsqueda
+
+Ejecutar `python scripts/benchmark_search.py` desde la raíz. Mide medianas de tres búsquedas sintéticas por tamaño (100, 1.000 y 10.000 textos), sin leer bibliotecas personales. Los tiempos dependen del equipo; no son una garantía de latencia.

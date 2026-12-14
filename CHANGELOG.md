@@ -1,6 +1,8 @@
 # Changelog
 
-## En desarrollo — privacidad
+## En desarrollo — privacidad y rendimiento
+
+- Búsqueda: normalización ASCII rápida, omisión de campos vacíos y salida temprana ante coincidencias exactas, sin cambiar el ranking. Benchmark sintético reproducible y cuatro pruebas de regresión.
 
 - Copias SQLite con reemplazo atómico, comprobación de integridad y protección de archivos auxiliares de la biblioteca activa. Cinco pruebas de regresión añadidas.
 

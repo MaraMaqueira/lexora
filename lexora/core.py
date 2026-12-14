@@ -7,6 +7,8 @@ import uuid
 
 
 def normalize(value):
+    if value.isascii():
+        return value.lower()
     return ''.join(c for c in unicodedata.normalize('NFKD', value.casefold())
                    if not unicodedata.combining(c))
 
@@ -111,10 +113,18 @@ def search(items, query='', group=None, contextual=False, prefix=':', usage=True
         else:
             values = [t.command, t.name, t.group, t.shortcut, t.text]
         if q:
-            normalized = [normalize(value) for value in values]
-            score = max((_direct_rank(q,value) for value in normalized),default=(0,0))
+            normalized = []
+            score = (0, 0.)
+            for value in values:
+                if not value:
+                    continue
+                value = normalize(value)
+                normalized.append(value)
+                score = max(score, _direct_rank(q, value))
+                if score[0] == 4:
+                    break  # Exact match cannot be improved by another field.
             if not score[0]:
-                score = max((_approx_rank(q,value) for value in normalized),default=(0,0))
+                score = max((_approx_rank(q, value) for value in normalized), default=(0, 0))
         else: score = (2,1)
         if score[0]: result.append((t, score))
     result.sort(key=lambda x: (-x[1][0], -x[1][1], -x[0].uses if usage else 0,
