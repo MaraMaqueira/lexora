@@ -91,7 +91,9 @@ def _approx_rank(q, s):
     if not 2 <= len(q) <= 80: return (0, 0.)
     # Bound fuzzy work even for long templates; direct matching covers all text.
     words = re.findall(r'\S+', s[:4000])[:120]
-    score = max((SequenceMatcher(None, q, w[:max(2,len(q)+2)], autojunk=False).ratio() for w in words), default=0.)
+    # Deduplicate after truncation, preserving the original 120-word budget.
+    candidates = dict.fromkeys(w[:max(2, len(q)+2)] for w in words)
+    score = max((SequenceMatcher(None, q, w, autojunk=False).ratio() for w in candidates), default=0.)
     return (1, score) if score >= .65 else (0, 0.)
 
 
