@@ -131,3 +131,7 @@ Las exportaciones JSON/YAML usan un archivo temporal exclusivo en la carpeta de 
 ### Medir rendimiento de búsqueda
 
 Ejecutar `python scripts/benchmark_search.py` desde la raíz. Mide medianas de tres búsquedas sintéticas por tamaño (100, 1.000 y 10.000 textos), sin leer bibliotecas personales. Los tiempos dependen del equipo; no son una garantía de latencia.
+
+### Rendimiento de búsqueda
+
+La búsqueda aproximada reutiliza hasta 512 resultados de similitud dentro de una consulta; la caché se descarta al terminar y no escribe datos en disco. El benchmark sintético se ejecuta con `python scripts/benchmark_search.py`.
