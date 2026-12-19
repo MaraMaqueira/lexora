@@ -2,6 +2,8 @@
 
 ## En desarrollo — privacidad y rendimiento
 
+- Activación local: tolerancia acotada de un segundo a diferencias entre reloj y fecha del archivo; conserva caducidad y consumo único. Regresión para fechas ligeramente futuras y rechazo de fechas futuras fuera del margen. Corrección candidata al fallo de CI Windows, pendiente de confirmación.
+
 - Caché acotada de similitud por búsqueda (512 entradas), reutiliza campos repetidos sin persistir contenido ni alterar el ranking. Tres pruebas de regresión.
 
 - Búsqueda aproximada: evita comparar palabras repetidas o equivalentes tras truncarlas, manteniendo el límite original de 120 palabras y el ranking. Cuatro pruebas de regresión.

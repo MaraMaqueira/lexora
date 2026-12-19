@@ -37,6 +37,17 @@ class PlatformLogicTests(unittest.TestCase):
             self.assertTrue(consume_search(d))
             self.assertFalse(consume_search(d))
 
+    def test_activation_clock_resolution_tolerance(self):
+        with tempfile.TemporaryDirectory() as d:
+            request_search(d)
+            stamp = (Path(d) / MARKER).stat().st_mtime
+            self.assertTrue(consume_search(d, now=stamp - 0.1))
+            self.assertFalse(consume_search(d, now=stamp))
+            request_search(d)
+            stamp = (Path(d) / MARKER).stat().st_mtime
+            self.assertFalse(consume_search(d, now=stamp - 2))
+            self.assertFalse(consume_search(d, now=stamp))
+
     def test_stale_activation_ignored(self):
         with tempfile.TemporaryDirectory() as d:
             request_search(d)
