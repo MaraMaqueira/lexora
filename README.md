@@ -73,6 +73,10 @@ Subir los archivos de esta carpeta, incluida `.github/workflows/build.yml`, a la
 - Datos: importar JSON/YAML/CSV, exportar biblioteca y configuración JSON/YAML, exportar logs por separado, copia SQLite completa (incluye historial y logs). Para recuperar una copia, cerrar Lexora, conservar la base actual y sustituir `lexora.sqlite3` por la copia; eliminar archivos WAL/SHM residuales solo después de comprobar que no hay instancia abierta. La importación de biblioteca fusiona datos, no activa la configuración importada automáticamente. Los duplicados se omiten; conflictos de atajo abortan toda la transacción.
 - Espanso: solo coincidencias estáticas `trigger`/`triggers` + `replace` (texto plano). Se rechazan variables, scripts, comandos, regex, aliases YAML, extensiones y demás campos no reconocidos. Revisar el informe previo. No se recorren automáticamente includes ni directorios.
 
+## Privacidad del historial
+
+Por defecto no se registra un evento individual por cada copia. En Configuración se puede activar el historial detallado local; desactivarlo detiene nuevas entradas, sin borrar las anteriores. Los contadores y la fecha del último uso por trigger se mantienen para estadísticas y búsqueda; desactivar el orden por uso no los elimina. Las copias SQLite incluyen los datos históricos existentes. Los registros técnicos ya no incluyen un evento por cada copia confirmada.
+
 ## Seguridad
 
 No se simula Enter, Ctrl+V ni otras teclas de inserción. No se ejecutan comandos de plantillas ni importaciones. Por defecto solo se copia a solicitud explícita. El autocompletado de Windows limita detección a controles Edit no-password, mantiene un buffer acotado en memoria y lo descarta al perder contexto; no guarda las teclas. En aplicaciones modernas, UI Automation solo se consulta tras un atajo explícito y una opción desactivada por defecto: se solicita un máximo de 81 caracteres junto al cursor, no el documento completo, y se descarta todo excepto el token del prefijo. Se rechazan controles con protección desconocida, procesos no permitidos, controles no editables y resultados obsoletos. No se garantiza identificar todos los campos sensibles personalizados de terceros; no activar detección contextual en equipos laborales sin autorización. Desactivar el motor si se trabaja con información sensible; el portapapeles del sistema puede sincronizarse por mecanismos externos a Lexora. No se garantiza que una aplicación externa no envíe contenido al pegar manualmente. Se retiró la edición de controles externos. El programa no borra el comando, no pega ni envía por cuenta propia. El usuario debe eliminar el prefijo y pegar el resultado manualmente. No hay inserción pendiente que restaure foco después de un diálogo.
@@ -97,6 +101,10 @@ tests/                  Pruebas del dominio, almacenamiento, seguridad y UI
 
 Separar en el futuro `ui.py` por ventanas y `platforms.py` por backend. Esta versión concentra componentes relacionados para reducir archivos y dependencias; no implementa todos los módulos como archivos independientes.
 
+## Copias SQLite seguras
+
+La copia se construye en un archivo temporal exclusivo, se verifica con SQLite y solo entonces reemplaza el destino. No selecciones una base abierta por otra aplicación; se rechazan enlaces simbólicos, archivos auxiliares SQLite existentes y destinos que coincidan con la biblioteca activa o sus archivos auxiliares. Si falla el reemplazo, se conserva la copia anterior. Las copias contienen la biblioteca y sus datos locales: guardalas en un lugar privado.
+
 ## Alcance y pruebas
 
 Ejecutar `python -m unittest discover -s tests -v`; en Linux sin pantalla, `xvfb-run -a python -m unittest discover -s tests -v`. Validación realizada en Linux con Xvfb: 36 pruebas pasadas (dominio, persistencia, importación, backup, interfaz, señales de instancia, lógica de atajos y UI Automation simulado). No se verificó Windows, bandeja real, autoinicio real, rendimiento, escalado DPI/monitores múltiples, hook nativo, UI Automation real, lectores de pantalla ni empaquetado PyInstaller. Ver `QA.md` para pruebas pendientes. El posicionamiento usa el rectángulo del control Win32 o puntero y límites de pantalla Tk; no tiene soporte multi-monitor preciso. El gestor tiene vista previa lateral y editor modal, no edición lateral inline. No se ofrece restauración gráfica de backups, deshacer persiste solo en sesión, ni una instalación autónoma ya compilada.
@@ -118,3 +126,12 @@ Ejecutar `python -m unittest discover -s tests -v`; en Linux sin pantalla, `xvfb
 Este ZIP contiene el código fuente; no contiene datos de usuario, tokens ni bases de datos. Subir **el contenido**, incluidas las carpetas `lexora`, `tests`, `scripts`, `examples` y `.github`, a la raíz de `MaraMaqueira/lexora`. Si ya existe un README, sustituirlo por este. Para evitar omitir carpetas ocultas, se incluye `scripts/publicar_github.ps1`, una utilidad de desarrollo separada del programa: requiere Git y autenticación normal de GitHub, clona el repositorio en una carpeta nueva, copia únicamente los archivos de distribución, muestra el diff y pide confirmación antes de crear y subir un commit. No usar credenciales en texto plano ni forzar un push. Alternativamente, usar GitHub Desktop o la interfaz web.
 
 Las exportaciones JSON/YAML usan un archivo temporal exclusivo en la carpeta de destino y reemplazo atómico. Si falla el reemplazo, se conserva el archivo anterior.
+
+
+### Medir rendimiento de búsqueda
+
+Ejecutar `python scripts/benchmark_search.py` desde la raíz. Mide medianas de tres búsquedas sintéticas por tamaño (100, 1.000 y 10.000 textos), sin leer bibliotecas personales. Los tiempos dependen del equipo; no son una garantía de latencia.
+
+### Rendimiento de búsqueda
+
+La búsqueda aproximada reutiliza hasta 512 resultados de similitud dentro de una consulta; la caché se descarta al terminar y no escribe datos en disco. El benchmark sintético se ejecuta con `python scripts/benchmark_search.py`.

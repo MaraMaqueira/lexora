@@ -31,6 +31,8 @@ def consume_search(directory, now=None):
             return False
         path.unlink()
         age = (time.time() if now is None else now) - st.st_mtime
-        return 0 <= age <= 15
+        # Filesystem and wall-clock timestamps can differ slightly on Windows.
+        # Keep a bounded tolerance; reject substantially future-dated markers.
+        return -1 <= age <= 15
     except OSError:
         return False
