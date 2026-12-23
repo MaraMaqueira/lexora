@@ -1,5 +1,21 @@
 # Changelog
 
+## En desarrollo — privacidad y rendimiento
+
+- Identidad editorial: crema e índigo en tema claro, celeste decorativo y coral en bandeja; texto de selección oscuro sobre azul en tema oscuro. Se conserva la detección automática del tema.
+
+- Activación local: tolerancia acotada de un segundo a diferencias entre reloj y fecha del archivo; conserva caducidad y consumo único. Regresión para fechas ligeramente futuras y rechazo de fechas futuras fuera del margen. Corrección candidata al fallo de CI Windows, pendiente de confirmación.
+
+- Caché acotada de similitud por búsqueda (512 entradas), reutiliza campos repetidos sin persistir contenido ni alterar el ranking. Tres pruebas de regresión.
+
+- Búsqueda aproximada: evita comparar palabras repetidas o equivalentes tras truncarlas, manteniendo el límite original de 120 palabras y el ranking. Cuatro pruebas de regresión.
+
+- Búsqueda: normalización ASCII rápida, omisión de campos vacíos y salida temprana ante coincidencias exactas, sin cambiar el ranking. Benchmark sintético reproducible y cuatro pruebas de regresión.
+
+- Copias SQLite con reemplazo atómico, comprobación de integridad y protección de archivos auxiliares de la biblioteca activa. Cinco pruebas de regresión añadidas.
+
+- Historial detallado de copias desactivado por defecto, con opción bilingüe explícita. Se conservan estadísticas agregadas e historial previo; no se registra cada copia en logs técnicos.
+
 ## 0.3.0 — candidato Windows 11 / Manjaro
 
 - Atajos Windows con RegisterHotKey y avisos de conflictos; hook clásico solo cuando se habilita.

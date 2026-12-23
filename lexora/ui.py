@@ -36,11 +36,13 @@ class App:
                     with winreg.OpenKey(winreg.HKEY_CURRENT_USER,r'Software\Microsoft\Windows\CurrentVersion\Themes\Personalize') as k: dark=not winreg.QueryValueEx(k,'AppsUseLightTheme')[0]
                 except OSError: pass
             else: dark='dark' in os.getenv('GTK_THEME','').lower() or 'dark' in os.getenv('QT_STYLE_OVERRIDE','').lower()
-        self.bg,self.fg,self.surface,self.accent=('#171b24','#e7edf5','#242c39','#5da5ff') if dark else ('#f2f5f9','#182437','#ffffff','#1766c2')
+        self.bg,self.fg,self.surface,self.accent=('#171b24','#e7edf5','#242c39','#5da5ff') if dark else ('#FFF8C6','#323375','#ffffff','#323375')
+        self.selection_fg='#171b24' if dark else '#ffffff'
         self.root.configure(bg=self.bg); s=ttk.Style(self.root); s.theme_use('clam')
         s.configure('.',background=self.bg,foreground=self.fg,fieldbackground=self.surface,font=('TkDefaultFont',10))
         s.configure('Treeview',background=self.surface,fieldbackground=self.surface,foreground=self.fg,rowheight=28)
-        s.map('Treeview',background=[('selected',self.accent)],foreground=[('selected','#ffffff')]); s.map('TButton',background=[('active',self.surface)])
+        s.map('Treeview',background=[('selected',self.accent)],foreground=[('selected',self.selection_fg)]); s.map('TButton',background=[('active',self.surface)])
+        s.configure('Brand.TFrame',background='#6AACE3' if not dark else self.bg)
         s.configure('Title.TLabel',font=('TkDefaultFont',19,'bold')); s.configure('Muted.TLabel',foreground=self.accent)
         self.root.option_add('*Text.background',self.surface); self.root.option_add('*Text.foreground',self.fg); self.root.option_add('*Text.insertBackground',self.fg)
     def commands(self):
@@ -49,7 +51,7 @@ class App:
     def build(self):
         for w in self.root.winfo_children(): w.destroy()
         self.colors(); t=self.tr
-        bar=ttk.Frame(self.root,padding=12); bar.pack(fill='x'); ttk.Label(bar,text='Lexora',style='Title.TLabel').pack(side='left'); ttk.Label(bar,text='  /  '+t('Biblioteca de texto','Text library'),style='Muted.TLabel').pack(side='left')
+        bar=ttk.Frame(self.root,padding=12); ttk.Frame(bar,style='Brand.TFrame',width=8,height=24).pack(side='left',padx=(0,8)); bar.pack(fill='x'); ttk.Label(bar,text='Lexora',style='Title.TLabel').pack(side='left'); ttk.Label(bar,text='  /  '+t('Biblioteca de texto','Text library'),style='Muted.TLabel').pack(side='left')
         menu=tk.Menu(self.root,tearoff=False); self.root.config(menu=menu); m=tk.Menu(menu,tearoff=False); menu.add_cascade(label='Lexora',menu=m)
         for label,fn in self.commands(): m.add_command(label=label,command=fn)
         transfer=tk.Menu(menu,tearoff=False); menu.add_cascade(label=t('Datos','Data'),menu=transfer)
@@ -120,7 +122,7 @@ class App:
             except Exception: pass
     def tray_image(self):
         from PIL import Image,ImageDraw
-        im=Image.new('RGBA',(64,64),(0,0,0,0)); d=ImageDraw.Draw(im); d.rounded_rectangle((3,3,61,61),radius=13,fill='#1766c2' if self.cfg['enabled'] else '#707580'); d.line((20,14,20,47,45,47),fill='white',width=7); d.ellipse((40,14,49,23),fill='white'); return im
+        im=Image.new('RGBA',(64,64),(0,0,0,0)); d=ImageDraw.Draw(im); d.rounded_rectangle((3,3,61,61),radius=13,fill='#323375' if self.cfg['enabled'] else '#707580'); d.line((20,14,20,47,45,47),fill='white',width=7); d.ellipse((40,14,49,23),fill='#EE6B49' if self.cfg['enabled'] else 'white'); return im
     def start_tray(self):
         try:
             import pystray
@@ -274,7 +276,7 @@ class App:
             if any(not v.get().strip() for v in vals):messagebox.showwarning('Lexora',t('Completá todos los campos.','Complete all fields.'),parent=w);return
             content=txt.get('1.0','end-1c')
             if not content.strip():messagebox.showwarning('Lexora',t('El texto final está vacío.','Final text is empty.'),parent=w);return
-            self.root.clipboard_clear();self.root.clipboard_append(content);self.store.used(a.id);self.items=self.store.items();self.store.log('INFO','Text copied after confirmation');w.destroy();self.notify('Texto copiado. Pegalo manualmente.','Copied. Paste manually.')
+            self.root.clipboard_clear();self.root.clipboard_append(content);self.store.used(a.id);self.items=self.store.items();w.destroy();self.notify('Texto copiado. Pegalo manualmente.','Copied. Paste manually.')
         ttk.Button(f,text=t('Confirmar y copiar','Confirm and copy'),command=accept).pack(side='right');ttk.Button(f,text=t('Cancelar','Cancel'),command=w.destroy).pack(side='right',padx=6);(first or txt).focus_set()
     def cancel_confirmations(self):
         for w in tuple(self.confirmations):
@@ -304,7 +306,7 @@ class App:
         if self.cfg['ticker']:self.popup_job=w.after(300,self.tick_popup)
     def paint_popup(self):
         for i,(a,label) in enumerate(zip(self.popup_items,self.popup_labels)):
-            txt=a.text.replace('\n',' ↵ ');offset=self.popup_offset if i==self.popup_index else 0;txt=(txt+'     '+txt)[offset:offset+70] if len(txt)>70 else txt;label.config(text=f'{a.command}  ·  {a.group}   |   {txt}',bg=self.accent if i==self.popup_index else self.surface,fg='white' if i==self.popup_index else self.fg)
+            txt=a.text.replace('\n',' ↵ ');offset=self.popup_offset if i==self.popup_index else 0;txt=(txt+'     '+txt)[offset:offset+70] if len(txt)>70 else txt;label.config(text=f'{a.command}  ·  {a.group}   |   {txt}',bg=self.accent if i==self.popup_index else self.surface,fg=self.selection_fg if i==self.popup_index else self.fg)
     def tick_popup(self):
         if not self.popup:return
         a=self.popup_items[self.popup_index];self.popup_offset=(self.popup_offset+1)%max(1,len(a.text)+5) if len(a.text)>70 else 0;self.paint_popup();self.popup_job=self.popup.after(180,self.tick_popup)
@@ -374,7 +376,7 @@ class App:
         t=self.tr;w=self.window(t('Configuración','Settings'),'620x650');f=ttk.Frame(w,padding=16);f.pack(fill='both',expand=True);vs={}
         for k,es,en,options in [('language','Idioma','Language',['es','en']),('theme','Tema','Theme',['auto','light','dark']),('prefix','Prefijo','Prefix',None),('confirm','Tecla de selección (buscador propio)','Selection key (Lexora search)',['Enter','Tab','F8']),('search_shortcut','Atajo de búsqueda','Search shortcut',None)]:
             ttk.Label(f,text=t(es,en)).pack(anchor='w');v=tk.StringVar(value=self.cfg[k]);vs[k]=v;(ttk.Combobox(f,textvariable=v,values=options,state='readonly') if options else ttk.Entry(f,textvariable=v)).pack(fill='x',pady=3)
-        for k,es,en in [('contextual','Autocompletado experimental (Windows Edit)','Experimental autocomplete (Windows Edit)'),('modern_context','Leer prefijo al abrir buscador global (Windows, experimental)','Read prefix on global search (Windows, experimental)'),('usage','Ordenar también por uso','Rank by usage too'),('ticker','Desplazamiento de vista previa','Scrolling preview'),('autostart','Iniciar con mi sesión','Start at login')]:
+        for k,es,en in [('contextual','Autocompletado experimental (Windows Edit)','Experimental autocomplete (Windows Edit)'),('modern_context','Leer prefijo al abrir buscador global (Windows, experimental)','Read prefix on global search (Windows, experimental)'),('usage','Ordenar también por uso','Rank by usage too'),('record_history','Guardar historial detallado de uso (opcional)','Keep detailed usage history (optional)'),('ticker','Desplazamiento de vista previa','Scrolling preview'),('autostart','Iniciar con mi sesión','Start at login')]:
             v=tk.BooleanVar(value=self.cfg[k]);vs[k]=v;ttk.Checkbutton(f,text=t(es,en),variable=v).pack(anchor='w',pady=3)
         def save():
             try:

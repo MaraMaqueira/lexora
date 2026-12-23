@@ -7,6 +7,8 @@ import uuid
 
 
 def normalize(value):
+    if value.isascii():
+        return value.lower()
     return ''.join(c for c in unicodedata.normalize('NFKD', value.casefold())
                    if not unicodedata.combining(c))
 
@@ -89,7 +91,9 @@ def _approx_rank(q, s):
     if not 2 <= len(q) <= 80: return (0, 0.)
     # Bound fuzzy work even for long templates; direct matching covers all text.
     words = re.findall(r'\S+', s[:4000])[:120]
-    score = max((SequenceMatcher(None, q, w[:max(2,len(q)+2)], autojunk=False).ratio() for w in words), default=0.)
+    # Deduplicate after truncation, preserving the original 120-word budget.
+    candidates = dict.fromkeys(w[:max(2, len(q)+2)] for w in words)
+    score = max((SequenceMatcher(None, q, w, autojunk=False).ratio() for w in candidates), default=0.)
     return (1, score) if score >= .65 else (0, 0.)
 
 
@@ -102,6 +106,17 @@ def rank(query, text):
 def search(items, query='', group=None, contextual=False, prefix=':', usage=True, include_disabled=False):
     result = []
     q = normalize(query)
+    # Per-query bounded cache: no library content survives this search.
+    approximate = {}
+    def cached_approx(value):
+        key = value[:4000]
+        if key in approximate:
+            return approximate[key]
+        score = _approx_rank(q, key)
+        if len(approximate) < 512:
+            approximate[key] = score
+        return score
+
     for t in items:
         if not t.enabled and not include_disabled: continue
         if group is not None and not (t.group == group or t.group.startswith(group + '/')): continue
@@ -111,10 +126,18 @@ def search(items, query='', group=None, contextual=False, prefix=':', usage=True
         else:
             values = [t.command, t.name, t.group, t.shortcut, t.text]
         if q:
-            normalized = [normalize(value) for value in values]
-            score = max((_direct_rank(q,value) for value in normalized),default=(0,0))
+            normalized = []
+            score = (0, 0.)
+            for value in values:
+                if not value:
+                    continue
+                value = normalize(value)
+                normalized.append(value)
+                score = max(score, _direct_rank(q, value))
+                if score[0] == 4:
+                    break  # Exact match cannot be improved by another field.
             if not score[0]:
-                score = max((_approx_rank(q,value) for value in normalized),default=(0,0))
+                score = max((cached_approx(value) for value in normalized), default=(0, 0))
         else: score = (2,1)
         if score[0]: result.append((t, score))
     result.sort(key=lambda x: (-x[1][0], -x[1][1], -x[0].uses if usage else 0,
